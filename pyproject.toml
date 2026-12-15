@@ -1,0 +1,9 @@
+[project]
+name = "almgren-chriss-execution"
+version = "1.0.0"
+description = "Almgren-Chriss optimal execution: the cheapest way to sell a large position, solved, simulated and stress-tested."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

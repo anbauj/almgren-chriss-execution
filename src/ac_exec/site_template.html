@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cheapest Way to Sell a Large Position: Almgren–Chriss, Solved and Stress-Tested</title>
+<meta name="description" content="Optimal execution with the Almgren–Chriss model: exact solution, Monte Carlo validation, calibration to real stocks, and a stress test against the square-root law of market impact.">
+<meta property="og:title" content="The Cheapest Way to Sell a Large Position">
+<meta property="og:description" content="Almgren–Chriss optimal execution: solved, calibrated to real stocks, and stress-tested.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root { color-scheme: light; --surface-0:#f7f7f5; --surface-1:#fff; --surface-2:#f0f0ee; --border:#e2e2df; --grid:#ececea;
+  --text-primary:#191919; --text-secondary:#666; --accent:#1b64be; --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --ref:#191919; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme: dark; --surface-0:#121212; --surface-1:#191919; --surface-2:#232323;
+  --border:#2f2f2f; --grid:#2a2a2a; --text-primary:#efefef; --text-secondary:#9c9c9c; --accent:#6aabf1; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --ref:#efefef; } }
+:root[data-theme="dark"] { color-scheme: dark; --surface-0:#121212; --surface-1:#191919; --surface-2:#232323;
+  --border:#2f2f2f; --grid:#2a2a2a; --text-primary:#efefef; --text-secondary:#9c9c9c; --accent:#6aabf1; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --ref:#efefef; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--surface-0); color:var(--text-primary); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 20px; } header { padding:56px 0 28px; }
+.eyebrow { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-secondary); margin:0 0 10px; }
+h1 { font-size:clamp(28px,4.2vw,42px); line-height:1.15; margin:0 0 14px; letter-spacing:-.01em; }
+.lede { font-size:18px; color:var(--text-secondary); max-width:780px; margin:0; }
+.meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; align-items:center; }
+.pill { font-size:13px; padding:4px 10px; border:1px solid var(--border); border-radius:999px; color:var(--text-secondary); background:var(--surface-1); }
+.btn { font:inherit; font-size:13px; padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface-1); color:var(--text-primary); cursor:pointer; text-decoration:none; }
+section { background:var(--surface-1); border:1px solid var(--border); border-radius:14px; padding:28px; margin:0 0 22px; }
+h2 { font-size:22px; margin:0 0 6px; } h3 { font-size:16px; margin:22px 0 6px; } p { margin:0 0 12px; }
+.sub { color:var(--text-secondary); margin-bottom:16px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:4px 0 18px; }
+.tile { border:1px solid var(--border); border-radius:12px; padding:16px 18px; } .tile .k { font-size:13px; color:var(--text-secondary); }
+.tile .v { font-size:30px; font-weight:650; letter-spacing:-.02em; margin:4px 0 2px; font-variant-numeric:tabular-nums; } .tile .d { font-size:13px; color:var(--text-secondary); }
+.chart { width:100%; height:380px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:760px) { .grid2 { grid-template-columns:1fr; } section { padding:20px; } .chart { height:320px; } }
+.caption { font-size:13px; color:var(--text-secondary); margin-top:6px; }
+.takeaway { border-left:3px solid var(--accent); padding:4px 0 4px 14px; margin:4px 0 16px; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; }
+th:first-child, td:first-child { text-align:left; } thead th { color:var(--text-secondary); font-weight:600; font-size:13px; }
+.tablewrap { overflow-x:auto; margin-top:8px; } .best { font-weight:700; }
+.sw { width:12px; height:12px; border-radius:3px; display:inline-block; vertical-align:-1px; margin-right:6px; }
+.math { overflow-x:auto; } ul { padding-left:20px; } li { margin:4px 0; }
+footer { color:var(--text-secondary); font-size:13px; padding:10px 0 48px; } a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Quant research · Optimal execution</p>
+  <h1>The cheapest way to sell a large position</h1>
+  <p class="lede">Sell too fast and your own selling pushes the price down. Sell too slowly and the price may drift away while you wait. The Almgren–Chriss model finds the best balance. This study solves it exactly, checks it by simulation, calibrates it to four real stocks, and stress-tests it against how market impact actually behaves.</p>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section><h2>Headline</h2><div class="tiles" id="tiles"></div><p class="takeaway" id="takeaway"></p></section>
+
+<section>
+  <h2>1 · The trade-off, on the paper's example</h2>
+  <p class="sub">Sell 1 million shares of a $50 stock over 5 days (Almgren &amp; Chriss, 2000). Each curve is the optimal schedule for a different risk aversion λ.</p>
+  <div class="grid2">
+    <div id="ch-traj" class="chart" role="img" aria-label="Optimal holdings over time for several risk aversions"></div>
+    <div id="ch-front" class="chart" role="img" aria-label="Efficient frontier of expected cost versus risk"></div>
+  </div>
+  <p class="takeaway" id="rep-take"></p>
+  <h3>Do the formulas hold? Monte Carlo check</h3>
+  <div class="tablewrap"><table id="tbl-mc"></table></div>
+</section>
+
+<section>
+  <h2>2 · Real stocks</h2>
+  <p class="sub" id="cal-sub"></p>
+  <div class="tablewrap"><table id="tbl-cal"></table></div>
+  <h3>Cost of selling a quarter of a day's volume</h3>
+  <div class="tablewrap"><table id="tbl-cost"></table></div>
+  <p class="takeaway" id="cost-take"></p>
+</section>
+
+<section>
+  <h2>3 · Two ways to calibrate impact</h2>
+  <p class="sub">The paper ties impact to the bid–ask spread. Empirically, impact scales with volatility × √(size / daily volume): the square-root law. The chart shows the one-day TWAP cost under each calibration as the sale grows (dotted: paper rule; solid: square-root anchor; log scale).</p>
+  <div id="ch-calib" class="chart" role="img" aria-label="Cost versus size under two calibrations"></div>
+  <p class="takeaway" id="calib-take"></p>
+</section>
+
+<section>
+  <h2>4 · How long should the sale take?</h2>
+  <p class="sub">Selling 25% of daily volume, with moderate risk aversion (A = 0.005: a 100 bp standard deviation counts as 50 bp of cost). Solid lines: risk-adjusted cost of an even (TWAP) schedule as the horizon grows. Dashed: the Almgren–Chriss schedule given the same window.</p>
+  <div class="grid2">
+    <div id="ch-horizon" class="chart" role="img" aria-label="Risk-adjusted cost versus horizon"></div>
+    <div id="ch-sched" class="chart" role="img" aria-label="Optimal schedules for the four stocks"></div>
+  </div>
+  <p class="takeaway" id="hz-take"></p>
+</section>
+
+<section>
+  <h2>5 · Stress test: what if impact isn't linear?</h2>
+  <p class="sub" id="st-sub"></p>
+  <div class="tablewrap"><table id="tbl-stress"></table></div>
+  <p class="takeaway" id="st-take"></p>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <h3>The model (Almgren &amp; Chriss, 2000)</h3>
+  <p>Sell \(X\) shares at \(N\) equally spaced times over horizon \(T\) (interval \(\tau\)), with holdings \(x_k\) and sales \(n_k=x_{k-1}-x_k\). The price moves as \(S_k=S_{k-1}+\sigma\sqrt\tau\,\xi_k-\gamma n_k\) (permanent impact). Each sale is filled at \(S_{k-1}-\epsilon-\eta\,n_k/\tau\) (spread plus temporary impact). The implementation shortfall has</p>
+  <div class="math">$$E=\tfrac12\gamma X^2+\epsilon\sum|n_k|+\frac{\tilde\eta}{\tau}\sum n_k^2,\qquad V=\sigma^2\tau\sum x_k^2,\qquad \tilde\eta=\eta-\tfrac12\gamma\tau$$</div>
+  <p>Minimising \(E+\lambda V\) gives</p>
+  <div class="math">$$x_j=X\,\frac{\sinh\big(\kappa(T-t_j)\big)}{\sinh(\kappa T)},\qquad \frac{2}{\tau^2}\big(\cosh(\kappa\tau)-1\big)=\frac{\lambda\sigma^2}{\tilde\eta}$$</div>
+  <p>With \(\lambda\to0\) this is a straight line (TWAP), the cheapest schedule on average. The trade's <em>half-life</em> \(1/\kappa\) shrinks as risk aversion grows.</p>
+  <h3>Units and calibration</h3>
+  <ul>
+    <li>Risk aversion is quoted as \(A\) in basis points: minimise \(E_\text{bp}+A\,\text{sd}_\text{bp}^2\), equivalent to \(\lambda=A\cdot10^4/\text{notional}\). The paper's \(\lambda=10^{-6}\) on a $50M sale is \(A=0.005\).</li>
+    <li>Real stocks: one year of daily prices. Volatility from daily returns; spread from the Corwin–Schultz high–low estimator (monthly averages, 1 bp floor).</li>
+    <li><strong>Paper calibration:</strong> \(\epsilon\) = half-spread, \(\eta\) = spread / (1% of daily volume), \(\gamma\) = spread / (10% of daily volume).</li>
+    <li><strong>Square-root calibration:</strong> \(\eta\) is set so that a one-day TWAP costs \(\sigma_\text{daily}\sqrt{X/\text{ADV}}\), the square-root law with \(Y=1\); \(\gamma=\eta/10\).</li>
+    <li>Trading happens every 30 minutes (13 times per 6.5-hour day). The Monte Carlo uses 100,000 paths for the replication and 20,000 for the stress test.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Limitations</h2>
+  <ul>
+    <li><strong>Linear impact.</strong> The model's main assumption; section 5 measures what it gets wrong.</li>
+    <li><strong>Estimated inputs.</strong> Spreads are estimated from daily highs and lows (biased upward for very liquid stocks), and the square-root coefficient Y is set to 1. Real desks calibrate impact from their own fills.</li>
+    <li><strong>No intraday pattern.</strong> Volume and spreads vary through the day (VWAP schedules follow this), and the model ignores it.</li>
+    <li><strong>No alpha and no constraints.</strong> The model has no view on direction and no participation limits; adverse drift appears only in the stress test.</li>
+  </ul>
+</section>
+<footer id="footer"></footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f0 = v => v == null ? "–" : Math.round(v).toLocaleString(), f1 = v => v == null ? "–" : v.toFixed(1), f2 = v => v == null ? "–" : v.toFixed(2);
+const m$ = v => "$" + (v / 1e6).toFixed(2) + "M";
+const CFG = {displayModeBar: false, responsive: true};
+const R = DATA.replication, ST = DATA.stocks, TK = Object.keys(ST), COL = ["--s1", "--s2", "--s3", "--s4"];
+const scol = t => css(COL[TK.indexOf(t) % 4]);
+const sw = t => `<span class="sw" style="background:var(${COL[TK.indexOf(t) % 4]})"></span>`;
+function base(extra = {}) {
+  const t = css("--text-secondary"), g = css("--grid");
+  const ax = {gridcolor: g, zerolinecolor: css("--border"), linecolor: css("--border"), tickfont: {color: t, size: 12}, title: {font: {color: t, size: 12}}};
+  return Object.assign({paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {family: "system-ui,-apple-system,Segoe UI,Roboto,sans-serif", color: css("--text-primary"), size: 13},
+    margin: {l: 58, r: 16, t: 50, b: 46}, legend: {orientation: "h", x: 0, y: 1.22, font: {color: css("--text-primary"), size: 12}},
+    hoverlabel: {bgcolor: css("--surface-1"), bordercolor: css("--border"), font: {color: css("--text-primary")}},
+    xaxis: Object.assign({}, ax), yaxis: Object.assign({}, ax)}, extra);
+}
+const ti = (l, k, t) => { l[k].title = {text: t, font: {color: css("--text-secondary"), size: 12}}; return l; };
+const spikes = l => { Object.assign(l.xaxis, {showspikes: true, spikemode: "across", spikethickness: 1, spikedash: "solid", spikecolor: css("--text-secondary")}); l.hovermode = "x unified"; return l; };
+
+function text() {
+  const tr = R.trajectories, opt = tr["λ = 1e-6 (paper)"], imm = tr["Sell immediately"], tw = tr["TWAP (λ = 0)"];
+  document.getElementById("meta").innerHTML = [`<strong>Almgren–Chriss (2000)</strong>`, `4 real stocks`, `daily data ${DATA.window.start} → ${DATA.window.end}`, `A = ${DATA.A_main}`]
+    .map(x => `<span class="pill">${x}</span>`).join("") + (DATA.repo_url ? ` <a class="btn" href="${DATA.repo_url}">View code on GitHub</a>` : "") + ` <button class="btn" id="theme-btn" type="button">Toggle theme</button>`;
+  const hz = TK.map(t => ST[t].horizon[String(DATA.A_main)]);
+  const gain = TK.map((t, i) => 1 - Math.min(...hz[i].ac_U) / hz[i].best_U);
+  const W = DATA.stress.worlds, wl = W["Model (linear impact)"], wsq = W["Square-root impact"], wdr = W["Adverse drift (−0.5σ/day)"];
+  const over = wl["Sell in first 30 min"].E / wsq["Sell in first 30 min"].E;
+  const bestT = hz.map(h => h.best_T);
+  const best = w => Object.entries(W[w]).sort((a, b) => a[1].U - b[1].U)[0][0];
+  const bests = Object.keys(W).map(best), same = bests.every(b => b === bests[0]);
+  document.getElementById("tiles").innerHTML = [
+    ["Paper example: optimal vs selling at once", `${m$(opt.E)} vs ${m$(imm.E)}`, `expected cost; optimal adds ${m$(opt.sd)} of risk`],
+    ["Cheapest on average", "TWAP", `straight-line selling: ${m$(tw.E)}, but ${m$(tw.sd)} of risk`],
+    ["Best even-schedule horizon (25% ADV)", `${Math.min(...bestT)}–${Math.max(...bestT)} days`, "across the four stocks, A = 0.005"],
+    ["AC beats the best TWAP by", `${Math.round(Math.min(...gain) * 100)}–${Math.round(Math.max(...gain) * 100)}%`, "on risk-adjusted cost"],
+  ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v" style="${v.length > 12 ? "font-size:24px;padding:4px 0" : ""}">${v}</div><div class="d">${d}</div></div>`).join("");
+  document.getElementById("takeaway").innerHTML =
+    `<strong>The cheapest way to sell, on average, is to sell evenly and slowly.</strong> But "slowly" means carrying price risk, so the real answer depends on how much risk you will accept. For a moderately risk-averse seller of a quarter of a day's volume, the best even schedule takes ${Math.min(...bestT)}–${Math.max(...bestT)} days, and the Almgren–Chriss schedule, which sells faster at first and then tapers, does ${Math.round(Math.min(...gain) * 100)}–${Math.round(Math.max(...gain) * 100)}% better. The model's linear-impact assumption is wrong in practice: it overstates the cost of dumping quickly by ${f1(over)}×. ` +
+    (same ? `Even so, its schedule was the best plan in every stress scenario tested.` : `Its schedule was the best plan in most stress scenarios (section 5).`);
+  document.getElementById("rep-take").innerHTML =
+    `Selling everything at once costs ${m$(imm.E)} with no uncertainty. Selling evenly (TWAP) costs only ${m$(tw.E)} on average but leaves a ${m$(tw.sd)} standard deviation from five days of price risk. The paper's choice λ = 10⁻⁶ splits the difference: ${m$(opt.E)} ± ${m$(opt.sd)}, front-loaded with a half-life of ${f2(opt.half_life)} days. Every point on the curve is "optimal"; choosing between them is a risk preference.`;
+  document.getElementById("cal-sub").innerHTML = `One year of daily data (${DATA.window.start} → ${DATA.window.end}). The four stocks span ${Math.round(ST[TK[0]].adv_dollar / ST[TK[TK.length - 1]].adv_dollar)}× in daily dollar volume. Costs below use the square-root calibration (section 3) and are in basis points of the sale's value.`;
+  const q = TK.map(t => ST[t].sizes["0.25"].sqrt);
+  const rng = f => `${f0(Math.min(...q.map(f)))}–${f0(Math.max(...q.map(f)))}`;
+  document.getElementById("cost-take").innerHTML = `Selling a quarter of a day's volume within 30 minutes costs ${rng(x => x.immediate.E)} bp under the model. Spreading it over a day costs ${rng(x => x.twap1.E)} bp, and the Almgren–Chriss schedule (A = 0.005, up to 5 days) costs ${rng(x => x.ac5.E)} bp in expectation. The slow 5-day TWAP is cheapest on average, but carries ${rng(x => x.twap5.sd)} bp of risk.`;
+  const ratio = TK.map(t => ST[t].sizes["1"].paper.twap1.E / ST[t].sizes["1"].sqrt.twap1.E);
+  document.getElementById("calib-take").innerHTML = `Under the paper's rule, cost depends only on the spread and the size relative to daily volume, not on volatility. So stocks with the same estimated spread get identical cost curves. The square-root anchor follows the empirical law: it grows with the stock's volatility and with √size. For selling a full day's volume over one day the two disagree by ${f1(Math.min(...ratio))}–${f1(Math.max(...ratio))}×.`;
+  document.getElementById("hz-take").innerHTML = `There is a sweet spot. Too short, and impact dominates; too long, and price risk does. Best even-schedule horizon: ` + TK.map((t, i) => `${t} ${hz[i].best_T} days`).join(", ") + `. The Almgren–Chriss schedule (dashed) is lower everywhere and never gets worse with a longer window, because it can always choose to finish early. Instead of spreading evenly it front-loads, with half-lives of ${f2(Math.min(...TK.map(t => ST[t].schedule.half_life)))}–${f2(Math.max(...TK.map(t => ST[t].schedule.half_life)))} days (right).`;
+  const S = DATA.stress;
+  document.getElementById("st-sub").innerHTML = `${S.ticker}, selling ${Math.round(S.q * 100)}% of a day's volume with up to 5 days. Every plan is computed with the linear model, then simulated in three worlds: the model's own; one where impact follows the square-root law (concave, agreeing with the model at a one-day pace); and one where the price drifts down by half a daily volatility per day while you sell. Risk-adjusted = mean + A × variance (bp); best per world in bold.`;
+  document.getElementById("st-take").innerHTML = `<strong>The model's cost estimates are fragile, but its advice is robust.</strong> With square-root impact, selling within 30 minutes costs ${f0(wsq["Sell in first 30 min"].E)} bp, not the ${f0(wl["Sell in first 30 min"].E)} the linear model predicts (${f1(over)}× too pessimistic). A slow 5-day TWAP costs ${f0(wsq["TWAP, 5 days"].E)} bp, not the predicted ${f0(wl["TWAP, 5 days"].model_E)} (too optimistic): concave impact punishes patience more than linear impact does. With adverse drift, the 5-day TWAP's cost balloons to ${f0(wdr["TWAP, 5 days"].E)} bp. ` +
+    (same ? `Yet the best plan by risk-adjusted cost is the same in all three worlds: <strong>${bests[0]}</strong>.` : `The best plan by world: ` + Object.keys(W).map((w, i) => `${w}: ${bests[i]}`).join("; ") + ".");
+  document.getElementById("footer").innerHTML = `Generated ${DATA.generated} · Data: Yahoo Finance daily prices · Python (NumPy, pandas) · Charts: Plotly` + (DATA.repo_url ? ` · <a href="${DATA.repo_url}">Source</a>` : "");
+}
+
+function tables() {
+  let m = `<thead><tr><th>Schedule</th><th>Formula: expected cost</th><th>Monte Carlo mean (± s.e.)</th><th>Formula: sd</th><th>Monte Carlo sd</th></tr></thead><tbody>`;
+  for (const [k, v] of Object.entries(R.mc)) m += `<tr><td>${k}</td><td>${m$(v.formula_E)}</td><td>${m$(v.mc_E)} ± ${(v.mc_se / 1e6).toFixed(3)}</td><td>${m$(v.formula_sd)}</td><td>${m$(v.mc_sd)}</td></tr>`;
+  document.getElementById("tbl-mc").innerHTML = m + `</tbody>`;
+  let c = `<thead><tr><th>Stock</th><th>Price</th><th>Daily volume (shares)</th><th>$ volume / day</th><th>Daily volatility</th><th>Spread (est.)</th></tr></thead><tbody>`;
+  for (const t of TK) { const s = ST[t]; c += `<tr><td>${sw(t)}<strong>${t}</strong> <span style="color:var(--text-secondary)">${(s.name.split("—")[1] || "").trim()}</span></td><td>$${f2(s.price)}</td><td>${f0(s.adv)}</td><td>$${f0(s.adv_dollar / 1e6)}M</td><td>${(s.sigma_ret * 100).toFixed(2)}%</td><td>${f1(s.spread_bps)} bp</td></tr>`; }
+  document.getElementById("tbl-cal").innerHTML = c + "</tbody>";
+  let k = `<thead><tr><th>Stock (25% of ADV)</th><th>Sell in 30 min</th><th>TWAP 1 day</th><th>TWAP 5 days</th><th>Almgren–Chriss</th><th>AC half-life</th><th>Sale size</th></tr></thead><tbody>`;
+  for (const t of TK) { const s = ST[t].sizes["0.25"].sqrt;
+    k += `<tr><td>${sw(t)}${t}</td><td>${f0(s.immediate.E)} bp</td><td>${f0(s.twap1.E)} ± ${f0(s.twap1.sd)} bp</td><td>${f0(s.twap5.E)} ± ${f0(s.twap5.sd)} bp</td><td class="best">${f0(s.ac5.E)} ± ${f0(s.ac5.sd)} bp</td><td>${f2(s.half_life)} days</td><td>$${f1(s.notional / 1e6)}M</td></tr>`; }
+  document.getElementById("tbl-cost").innerHTML = k + "</tbody>";
+  const S = DATA.stress, plans = S.plans;
+  let s = `<thead><tr><th>World</th><th>Plan</th><th>Model predicts</th><th>Mean cost</th><th>sd</th><th>Risk-adjusted</th></tr></thead><tbody>`;
+  for (const [w, v] of Object.entries(S.worlds)) { const b = Math.min(...plans.map(p => v[p].U));
+    plans.forEach((p, i) => { const r = v[p]; s += `<tr><td>${i === 0 ? `<strong>${w}</strong>` : ""}</td><td>${p}</td><td>${f0(r.model_E)} bp</td><td>${f0(r.E)} bp</td><td>${f0(r.sd)} bp</td><td class="${r.U === b ? "best" : ""}">${f0(r.U)} bp</td></tr>`; }); }
+  document.getElementById("tbl-stress").innerHTML = s + "</tbody>";
+}
+
+function draw() {
+  const L1 = spikes(ti(ti(base(), "xaxis", "Day"), "yaxis", "Shares still held"));
+  const tcols = [css("--s1"), css("--s3"), css("--s2"), css("--s4"), css("--ref")];
+  Plotly.react("ch-traj", Object.entries(R.trajectories).map(([k, v], i) => ({x: R.t, y: v.x, name: k, type: "scatter", mode: "lines+markers",
+    line: {color: tcols[i], width: 2, dash: k.startsWith("Sell") ? "dot" : "solid", shape: k.startsWith("Sell") ? "hv" : "linear"}, marker: {size: 7, color: tcols[i], line: {color: css("--surface-1"), width: 1}}, hovertemplate: "%{y:,.0f}"})), L1, CFG);
+  const F = R.frontier, L2 = ti(ti(base({hovermode: "closest", showlegend: false}), "xaxis", "Risk: sd of cost ($M)"), "yaxis", "Expected cost ($M)");
+  const pts = Object.entries(R.trajectories);
+  Plotly.react("ch-front", [
+    {x: F.sd.map(v => v / 1e6), y: F.E.map(v => v / 1e6), name: "Efficient frontier", type: "scatter", mode: "lines", line: {color: css("--s1"), width: 2.5}, text: F.lam.map(l => `λ = ${l.toExponential(1)}`), hovertemplate: "%{text}<br>sd %{x:.2f}, E %{y:.2f}<extra></extra>"},
+    {x: pts.map(([, v]) => v.sd / 1e6), y: pts.map(([, v]) => v.E / 1e6), type: "scatter", mode: "markers+text", text: pts.map(([k]) => k === "λ = 1e-7" ? "" : k.replace(" (paper)", "")), textposition: pts.map(([k]) => k.startsWith("TWAP") ? "top left" : "middle right"),
+     textfont: {size: 11, color: css("--text-primary")}, marker: {size: 10, color: tcols, line: {color: css("--surface-1"), width: 1.5}}, hovertemplate: "%{text}<extra></extra>"}], L2, CFG);
+  const sizes = DATA.sizes, L3 = spikes(ti(ti(base(), "xaxis", "Sale size (fraction of daily volume)"), "yaxis", "Expected cost of a 1-day TWAP (bp, log)"));
+  L3.xaxis.tickformat = ".0%"; L3.yaxis.type = "log"; L3.yaxis.tickvals = [10, 20, 50, 100, 200, 500, 1000, 2000]; L3.yaxis.minor = {showgrid: false};
+  const tr3 = [];
+  for (const t of TK) { const col = scol(t), s = ST[t].sizes;
+    tr3.push({x: sizes, y: sizes.map(q => s[String(q)].sqrt.twap1.E), name: t, type: "scatter", mode: "lines+markers", line: {color: col, width: 2}, marker: {size: 6, color: col}, hovertemplate: `${t} square-root: %{y:.0f} bp`});
+    tr3.push({x: sizes, y: sizes.map(q => s[String(q)].paper.twap1.E), name: `${t} (paper)`, showlegend: false, type: "scatter", mode: "lines+markers", line: {color: col, width: 1.5, dash: "dot"}, marker: {size: 5, color: col, symbol: "circle-open"}, hovertemplate: `${t} paper rule: %{y:.0f} bp`}); }
+  Plotly.react("ch-calib", tr3, L3, CFG);
+  const A = String(DATA.A_main), L4 = spikes(ti(ti(base(), "xaxis", "Horizon (days)"), "yaxis", "Risk-adjusted cost (bp)"));
+  const tr4 = [];
+  for (const t of TK) { const h = ST[t].horizon, col = scol(t);
+    tr4.push({x: h.T, y: h[A].twap_U, name: t, type: "scatter", mode: "lines+markers", line: {color: col, width: 2}, marker: {size: 6, color: col}, hovertemplate: `${t} TWAP %{y:.0f} bp`});
+    tr4.push({x: h.T, y: h[A].ac_U, name: `${t} AC`, type: "scatter", mode: "lines", line: {color: col, width: 1.5, dash: "dash"}, showlegend: false, hovertemplate: `${t} AC %{y:.0f} bp`}); }
+  Plotly.react("ch-horizon", tr4, L4, CFG);
+  const L5 = spikes(ti(ti(base(), "xaxis", "Day"), "yaxis", "Fraction of position still held"));
+  L5.yaxis.tickformat = ".0%"; L5.xaxis.range = [0, 3];
+  Plotly.react("ch-sched", TK.map(t => ({x: ST[t].schedule.t, y: ST[t].schedule.x, name: `${t} (half-life ${f2(ST[t].schedule.half_life)} d)`, type: "scatter", mode: "lines", line: {color: scol(t), width: 2}, hovertemplate: "%{y:.0%}"})), L5, CFG);
+}
+function render() { text(); tables(); draw();
+  document.getElementById("theme-btn").onclick = () => { document.documentElement.setAttribute("data-theme", css("color-scheme") === "dark" ? "light" : "dark"); draw(); };
+  if (window.renderMathInElement) renderMathInElement(document.body, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "\\(", right: "\\)", display: false}]}); }
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+window.addEventListener("load", render);
+</script>
+</body>
+</html>
