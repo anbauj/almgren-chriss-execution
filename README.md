@@ -5,6 +5,11 @@
 **Live report:** https://anbauj.github.io/almgren-chriss-execution/ ·
 **Full write-up (PDF):** [report/Almgren_Chriss_Report.pdf](report/Almgren_Chriss_Report.pdf)
 
+<!-- hero -->
+<img src="docs/hero.png" alt="Optimal selling schedules for different risk aversions (left) and the cost-risk frontier they trace (right)" width="760">
+
+*Optimal selling schedules for different risk aversions (left) and the cost-risk frontier they trace (right).*
+
 Selling a big block of stock is a race between two costs. Sell **fast** and your own orders push the price down
 (market impact). Sell **slowly** and the price can drift away while you wait (timing risk). The **Almgren–Chriss
 (2000)** model solves this trade-off exactly. This project solves it, verifies the solution by Monte Carlo,
