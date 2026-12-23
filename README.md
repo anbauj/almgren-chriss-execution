@@ -1,5 +1,7 @@
 # The Cheapest Way to Sell a Large Position: Almgren–Chriss, Solved and Stress-Tested
 
+> **Independent personal project.** Built on my own initiative as a student. It was not commissioned by, done for, affiliated with or endorsed by any company or organisation named here. Company data is from public sources or is synthetic.
+
 ![tests](https://github.com/anbauj/almgren-chriss-execution/actions/workflows/tests.yml/badge.svg)
 
 **Live report:** https://anbauj.github.io/almgren-chriss-execution/ ·
